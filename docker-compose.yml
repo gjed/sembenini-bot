@@ -3,6 +3,8 @@ services:
     build: .
     restart: unless-stopped
     env_file: .env
+    environment:
+      POLL_INTERVAL: 15s
     volumes:
       - ortobot-data:/data
 
