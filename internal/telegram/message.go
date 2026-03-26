@@ -2,6 +2,7 @@ package telegram
 
 import (
 	"fmt"
+	"net/url"
 	"strings"
 	"time"
 
@@ -11,19 +12,18 @@ import (
 const bookingURL = "https://app.tuotempo.com/mop/index.php?dbName=tt_afea_san_francesco"
 
 // BuildMessage formats a set of new slots into a Telegram HTML message.
-// Slots are grouped by SearchLabel. Errors (from failed searches) are
-// appended at the bottom if non-empty.
+// Slots are grouped by SearchLabel. Each slot line includes a Google Calendar link.
 //
 // Example output:
 //
 //	🏥 OrtoBot — nuovi slot disponibili!
 //
 //	Sembenini - Prima Visita Ginocchio:
-//	  • Ven 27/03/2026 17:50-18:05 — EUR 122.00
+//	  • Ven 27/03/2026 17:50-18:05 — EUR 122.00  📅
 //
 //	Verifica: 26/03/2026 15:04
 //
-//	Prenota: https://...
+//	Prenota  |  📞 +39 045 9009090
 func BuildMessage(slots []tuotempo.Slot, errs []string) string {
 	var sb strings.Builder
 
@@ -44,15 +44,16 @@ func BuildMessage(slots []tuotempo.Slot, errs []string) string {
 	for _, label := range order {
 		sb.WriteString(fmt.Sprintf("<b>%s:</b>\n", escape(label)))
 		for _, sl := range grouped[label] {
-			line := fmt.Sprintf(
-				"  • %s %s %s-%s — EUR %s\n",
+			calURL := googleCalendarURL(sl)
+			sb.WriteString(fmt.Sprintf(
+				"  • %s %s %s-%s — EUR %s  <a href=\"%s\">📅</a>\n",
 				sl.DayOfWeek,
 				sl.Date,
 				sl.StartTime,
 				sl.EndTime,
 				sl.Price,
-			)
-			sb.WriteString(line)
+				calURL,
+			))
 		}
 		sb.WriteString("\n")
 	}
@@ -68,6 +69,31 @@ func BuildMessage(slots []tuotempo.Slot, errs []string) string {
 	}
 
 	return sb.String()
+}
+
+// googleCalendarURL builds a Google Calendar "add event" deep link for a slot.
+// Date format in slot: "DD/MM/YYYY", time: "HH:MM".
+func googleCalendarURL(sl tuotempo.Slot) string {
+	start := gcalDateTime(sl.Date, sl.StartTime)
+	end := gcalDateTime(sl.Date, sl.EndTime)
+
+	q := url.Values{}
+	q.Set("action", "TEMPLATE")
+	q.Set("text", sl.ActivityTitle)
+	q.Set("dates", start+"/"+end)
+	q.Set("details", sl.SearchLabel+" — EUR "+sl.Price)
+	q.Set("location", sl.AreaTitle+", "+sl.Address+", Verona")
+
+	return "https://calendar.google.com/calendar/render?" + q.Encode()
+}
+
+// gcalDateTime converts "DD/MM/YYYY" + "HH:MM" to Google Calendar's "20060102T150405" format.
+func gcalDateTime(date, t string) string {
+	parsed, err := time.Parse("02/01/2006 15:04", date+" "+t)
+	if err != nil {
+		return ""
+	}
+	return parsed.Format("20060102T150405")
 }
 
 // escape escapes characters significant in Telegram HTML mode.
