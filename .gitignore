@@ -1,0 +1,12 @@
+# Compiled binary
+ortobot-sanfrancesco
+ortobot
+
+# Environment variables
+.env
+
+# Runtime data
+data/
+
+# Go build artifacts
+*.test
