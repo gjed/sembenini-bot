@@ -1,0 +1,20 @@
+services:
+  ortobot:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - ortobot-data:/data
+
+  sendtest:
+    build:
+      context: .
+      dockerfile: cmd/sendtest/Dockerfile
+    env_file: .env
+    volumes:
+      - ortobot-data:/data
+    profiles:
+      - tools
+
+volumes:
+  ortobot-data:
