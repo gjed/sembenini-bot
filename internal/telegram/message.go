@@ -58,7 +58,7 @@ func BuildMessage(slots []tuotempo.Slot, errs []string) string {
 	}
 
 	sb.WriteString(fmt.Sprintf("Verifica: %s\n\n", time.Now().Format("02/01/2006 15:04")))
-	sb.WriteString(fmt.Sprintf("<a href=\"%s\">Prenota</a>", bookingURL))
+	sb.WriteString(fmt.Sprintf("<a href=\"%s\">Prenota</a>  |  📞 +39 045 9009090", bookingURL))
 
 	if len(errs) > 0 {
 		sb.WriteString("\n\n<b>Errori:</b>\n")
