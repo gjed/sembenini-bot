@@ -74,7 +74,7 @@ func main() {
 }
 
 func run(searches []tuotempo.SearchConfig, tgBot *tgbotapi.BotAPI, db *store.Store) {
-	if err := db.CleanupOldSlots(7 * 24 * time.Hour); err != nil {
+	if err := db.CleanupOldSlots(24 * time.Hour); err != nil {
 		charmlog.Warn("cleanup old slots", "err", err)
 	}
 
