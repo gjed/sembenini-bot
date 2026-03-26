@@ -46,7 +46,7 @@ func BuildMessage(slots []tuotempo.Slot, errs []string) string {
 		for _, sl := range grouped[label] {
 			calURL := googleCalendarURL(sl)
 			sb.WriteString(fmt.Sprintf(
-				"  • %s %s %s-%s — EUR %s  <a href=\"%s\">📅</a>\n",
+				"  • %s %s %s-%s — EUR %s\n    <a href=\"%s\">📅 Aggiungi al calendario</a>\n",
 				sl.DayOfWeek,
 				sl.Date,
 				sl.StartTime,
